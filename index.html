@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Splash Secure Inference — Local AI for Apple silicon</title>
+  <meta name="description" content="A macOS runtime for on-device language models. Explore how Splash Secure Inference combines Metal acceleration, local communication and a separate worker for each request.">
+  <meta name="theme-color" content="#070b0e">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Splash Secure Inference">
+  <meta property="og:description" content="Local AI inference on Apple silicon. A look inside the macOS runtime and its security design.">
+  <meta property="og:url" content="https://renamethis.github.io/splash-secure-inference/">
+  <link rel="canonical" href="https://renamethis.github.io/splash-secure-inference/">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="site.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="icons" aria-hidden="true">
+    <symbol id="wave" viewBox="-2 0 50 48"><path d="M2 23C11 24 12 6 25 7Q31 7 36 11 M2 33C16 33 16 15 29 16Q35 16 40 20 M7 42C21 42 21 24 34 25Q40 25 44 29" stroke-width="4.8"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17M4 12l8 8 8-8"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3.8 5.2v6.2C3.8 17.6 12 22 12 22s8.2-4.4 8.2-10.6V5.2L12 2Z"/><path d="m8.6 11.6 2.3 2.4 4.7-5"/></symbol>
+    <symbol id="cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="8" y="8" width="8" height="8" rx="1"/><path d="M8 1v3m4-3v3m4-3v3M8 20v3m4-3v3m4-3v3M1 8h3m-3 4h3m-3 4h3m16-8h3m-3 4h3m-3 4h3"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10.5 5.6L12 13 1.5 7.6 12 2ZM2 12.2 12 17.5 22 12.2M2 16.8 12 22l10-5.2"/></symbol>
+    <symbol id="screen" viewBox="0 0 24 24"><rect x="1.5" y="3" width="21" height="15" rx="2"/><path d="M8 21h8m-4-3v3M5 10.5h3l2-4 3.5 8 2-4H19"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7.5 10V6.6a4.5 4.5 0 1 1 9 0V10M12 14.5v3"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.5 11.5 0 0 0-3.63 22.41c.58.1.79-.25.79-.56v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.71.08-.71 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.35.96.11-.75.41-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.15c0 .32.21.67.79.56A11.5 11.5 0 0 0 12 .7Z"/></symbol>
+  </svg>
+  <a class="skip" href="#overview">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#overview" aria-label="Splash Secure Inference home"><svg aria-hidden="true"><use href="#wave"/></svg>Splash</a>
+      <nav id="links" aria-label="Main navigation">
+        <a href="#overview" aria-current="location">Overview</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#security">Security</a>
+        <a href="#privacy">Privacy</a>
+      </nav>
+      <a class="contact-link" href="#contact">Contact developer<svg aria-hidden="true"><use href="#down"/></svg></a>
+      <button id="menu" hidden aria-controls="links" aria-expanded="false" aria-label="Navigation menu"><span></span><span></span></button>
+    </div>
+  </header>
+  <main>
+    <section id="overview" aria-labelledby="product">
+      <div class="wrap hero">
+        <div class="intro">
+          <div class="status"><i></i>In development</div>
+          <h1 id="product">Splash Secure<br><span>Inference</span></h1>
+          <p>Run language models locally on Apple silicon. Each request gets a fresh, sandboxed process with direct access to the Mac’s GPU through Metal.</p>
+          <div class="actions">
+            <a class="button primary" href="#architecture">How it works<svg aria-hidden="true"><use href="#down"/></svg></a>
+            <a class="button" href="#security"><svg aria-hidden="true"><use href="#shield"/></svg>Security model</a>
+          </div>
+        </div>
+        <img class="stack" alt="" src="stack.svg" width="820" height="700" fetchpriority="high">
+      </div>
+      <ul class="wrap specs" aria-label="Runtime specifications">
+        <li><svg aria-hidden="true"><use href="#cpu"/></svg><div><span>Platform</span>Apple silicon</div></li>
+        <li><svg aria-hidden="true"><use href="#layers"/></svg><div><span>Acceleration</span>Metal GPU</div></li>
+        <li><svg aria-hidden="true"><use href="#screen"/></svg><div><span>Inference</span>On device</div></li>
+        <li><svg aria-hidden="true"><use href="#lock"/></svg><div><span>Worker isolation</span>App Sandbox</div></li>
+      </ul>
+    </section>
+    <section id="architecture" class="wrap section" aria-labelledby="flow-title">
+      <div class="eyebrow">Architecture</div>
+      <h2 id="flow-title">One request, one worker.</h2>
+      <p class="lead">Splash Secure Inference is a runtime for macOS apps. The headless integration uses a private channel between local processes, so the app can generate text without opening a listening port.</p>
+      <ol class="flow">
+        <li><h3>Send a prompt</h3><p>The host app passes a text request to the local gateway over XPC. Both sides authenticate through TLS before exchanging the request.</p></li>
+        <li><h3>Run the model</h3><p>The supervisor verifies the model files and gives a new worker read-only access to the weights. The Splash engine uses Metal to generate the response.</p></li>
+        <li><h3>Retire the worker</h3><p>The app can receive text as it’s generated. The supervisor checks that the worker exits before the request completes. The next request starts a new process.</p></li>
+      </ol>
+    </section>
+    <section id="security" class="band" aria-labelledby="security-title">
+      <div class="wrap section split">
+        <div>
+          <div class="eyebrow">Security model</div>
+          <h2 id="security-title">Worker permissions.</h2>
+          <p class="lead">A model runner needs access to the GPU and model weights. The goal is to restrict everything else the worker can do, even if a software bug compromises it.</p>
+        </div>
+        <div class="details">
+          <h3>Current safeguards</h3>
+          <p>The signed test worker uses App Sandbox, Hardened Runtime and library validation. The supervisor checks its identity and monitors its lifetime.</p>
+          <h3>Endpoint Security evaluation</h3>
+          <p>App Sandbox allows some writes inside an app’s own container. We’re evaluating a macOS 27 launcher that could deny file and directory creation, extended attribute changes and attempts to run another executable.</p>
+          <p>Only the launcher would use Endpoint Security, scoped to its own process tree. The design excludes system-wide monitoring and collection of activity from unrelated apps.</p>
+          <aside><strong>Development status</strong>Containment testing is incomplete. The project is for public test data only. There is no production release or public download.</aside>
+        </div>
+      </div>
+    </section>
+    <section id="privacy" class="wrap section split" aria-labelledby="privacy-title">
+      <div>
+        <div class="eyebrow">Privacy</div>
+        <h2 id="privacy-title">Where data goes.</h2>
+      </div>
+      <div class="details">
+        <h3>In the runtime</h3>
+        <p>Model inference runs on the Mac. It doesn’t require a cloud inference provider. The host app controls how it handles prompts and responses, including any history it keeps. Use public samples while isolation is under review.</p>
+        <h3>On this site</h3>
+        <p>This site has no prompt box, analytics scripts or advertising trackers. GitHub Pages hosts the site and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">logs visitor IP addresses</a> for security.</p>
+      </div>
+    </section>
+    <section id="contact" class="wrap contact" aria-labelledby="contact-title">
+      <div>
+        <div class="eyebrow">Developer contact</div>
+        <h2 id="contact-title">Questions about Splash?</h2>
+        <p>Developed independently by <a href="https://github.com/Renamethis">@Renamethis</a>. GitHub issues are public. Please leave out private data, logs and security-sensitive details.</p>
+      </div>
+      <a class="button primary" href="https://github.com/Renamethis/splash-secure-inference/issues/new"><svg aria-hidden="true"><use href="#github"/></svg>Ask on GitHub<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </section>
+  </main>
+  <footer class="wrap"><a class="brand" href="#overview"><svg aria-hidden="true"><use href="#wave"/></svg>Splash Secure Inference</a>
+    <a class="out" href="https://github.com/Renamethis/splash-secure-inference">Website source <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </footer>
+</body>
+</html>
